@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خطة مشروع Rapido Eats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc; /* Warm neutral background light */
+            color: #1e293b;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Custom scrollbar for cleanliness */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .nav-item.active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .step-connector::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0; /* Modified for RTL via logic below */
+            width: 100%;
+            height: 2px;
+            background-color: #e2e8f0;
+            z-index: -1;
+            transform: translateY(-50%);
+        }
+        /* RTL Logic for step connector */
+        [dir="rtl"] .step-connector::after {
+            right: 0;
+            left: auto;
+        }
+        
+    </style>
+    <!-- Chosen Palette: Slate & Blue (Professional, Clean, Trustworthy) 
+         Background: Slate-50 (#f8fafc)
+         Text: Slate-800 (#1e293b)
+         Primary: Blue-500 (#3b82f6) for actions/active states
+         Secondary: Emerald-500 (#10b981) for completion/success
+         Accent: Amber-500 (#f59e0b) for warnings/attention
+    -->
+    
+    <!-- Application Structure Plan: 
+         Structure: Dashboard Layout with Tabbed Navigation for Time Periods (Quarters).
+         1. Header: Project Identity & High-level Goal.
+         2. Navigation: Tabs for Overview, Q1, Q2, Q3, Q4.
+         3. Dynamic Content Area:
+            - Overview: Global stats, chart showing feature distribution, timeline summary.
+            - Quarterly Tabs: 
+              - Split View: List of Sprints (Left) vs Detail Panel (Right).
+              - Visualizations: Specific charts relevant to the quarter (e.g., Stock Logic in Q1, Order Flow in Q2).
+         Why: The source report is linear (chronological). A tabbed dashboard allows users to jump between phases without scrolling, while the split view allows deep diving into specific sprints without losing context of the quarter's scope.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Overview: Doughnut Chart (Chart.js) to show effort distribution across modules (Admin, User, Security, QA). Goal: Quick impact assessment.
+         2. Q1 (Foundation): 'Stock Logic' visual using HTML/CSS bars to simulate inventory thresholds. Goal: Explain the auto-decrement and alert logic visually.
+         3. Q2 (Operations): 'Order Flow' diagram using flexbox and unicode arrows. Goal: Simplify the complex state changes (Pending -> Accepted -> Ready).
+         4. Q3 (UX): 'Penalty System' visualizer. Interactive buttons to add 'warnings' and see the state change to 'Banned'. Goal: Interactive demonstration of the business rule.
+         5. Q4 (Quality): Bar Chart (Chart.js) for Test Coverage types. Goal: Show robustness strategy.
+         Confirming NO SVG, NO Mermaid. All icons are Unicode or CSS shapes.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-md">R</div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Rapido Eats</h1>
+                    <p class="text-xs text-slate-500 font-medium">نظام إدارة مطعم جامعي ذكي</p>
+                </div>
+            </div>
+            <div class="flex gap-2 text-sm font-medium">
+                <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">MVP المخطط</span>
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100">4 مراحل</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="container mx-auto px-4">
+            <div class="flex overflow-x-auto gap-2 py-2 no-scrollbar" id="mainNav">
+                <!-- Nav items injected by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        <div id="contentArea" class="animate-fade-in">
+            <!-- Dynamic Content Load Here -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-50 border-t border-slate-200 mt-auto">
+        <div class="container mx-auto px-4 py-6 text-center text-slate-500 text-sm">
+            <p>&copy; 2025 Rapido Eats Project Plan. تم التصميم بناءً على التقرير المصدري.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA STORE ---
+        const projectData = {
+            overview: {
+                id: 'overview',
+                title: 'نظرة عامة',
+                goal: 'بناء تطبيق لإدارة طلبات المطعم يتيح للطلاب الطلب المسبق أو المباشر، مع تحكم كامل للإدارة.',
+                stats: [
+                    { label: 'المدة الزمنية', value: '4 أرباع', color: 'bg-blue-500' },
+                    { label: 'الوحدات الأساسية', value: '8 وحدات', color: 'bg-indigo-500' },
+                    { label: 'نوع المستخدمين', value: '2 (مدير/طالب)', color: 'bg-purple-500' },
+                    { label: 'المنصة', value: 'Web/Mobile', color: 'bg-emerald-500' }
+                ],
+                chartData: {
+                    labels: ['المصادقة & الإدارة', 'العمليات & الدفع', 'تجربة المستخدم', 'الجودة & الأمان'],
+                    data: [20, 35, 20, 25], // Approximate weight based on sprints
+                    colors: ['#3b82f6', '#10b981', '#f59e0b', '#6366f1']
+                }
+            },
+            quarters: [
+                {
+                    id: 'q1',
+                    title: 'الربع الأول: التأسيس',
+                    subtitle: 'Foundation & Core Features',
+                    goal: 'إطلاق نسخة أولية (MVP) تحتوي على الوظائف الأساسية للنظام.',
+                    color: 'blue',
+                    sprints: [
+                        {
+                            id: 's1.1',
+                            title: 'Sprint 1.1 – المصادقة وتسجيل الدخول',
+                            features: [
+                                'تسجيل دخول/إنشاء حساب (مدير، طالب)',
+                                'تحديد الأدوار وصلاحيات الوصول (JWT)',
+                                'سجلات التدقيق (Audit Logs)',
+                                'رسائل تأكيد آلية (دخول، خروج، فشل)'
+                            ],
+                            interactiveType: 'info',
+                            detail: 'يركز هذا السبرنت على تأمين النظام. يتم استخدام JWT لضمان جلسات آمنة، مع تسجيل دقيق لكل محاولة دخول.'
+                        },
+                        {
+                            id: 's1.2',
+                            title: 'Sprint 1.2 – لوحة التحكم والمخزون',
+                            features: [
+                                'إدارة المنتجات (إضافة/تعديل/حذف)',
+                                'تتبع المخزون وخصم الكميات تلقائياً',
+                                'تنبيهات انخفاض المخزون (أقل من 5)',
+                                'إدارة المقاعد داخل المطعم'
+                            ],
+                            interactiveType: 'inventory_demo',
+                            detail: 'نواة النظام التشغيلية. التحدي هنا هو المزامنة اللحظية بين الطلبات والمخزون والمقاعد المتاحة.'
+                        }
+                    ]
+                },
+                {
+                    id: 'q2',
+                    title: 'الربع الثاني: العمليات',
+                    subtitle: 'User Operations & Payment',
+                    goal: 'تنظيم عمليات الطلب والدفع وإدارة القائمة.',
+                    color: 'emerald',
+                    sprints: [
+                        {
+                            id: 's2.1',
+                            title: 'Sprint 2.1 – القائمة (Menu)',
+                            features: [
+                                'عرض القائمة والمقاعد المتاحة',
+                                'تفاصيل المنتج (صورة، سعر، وقت)',
+                                'تصفية المنتجات حسب التوفر',
+                                'قائمة الأكثر مبيعاً (Best Seller)'
+                            ],
+                            interactiveType: 'info',
+                            detail: 'واجهة المستخدم الأساسية. يجب أن تكون القائمة سريعة وتوضح حالة "Out of Stock" بوضوح.'
+                        },
+                        {
+                            id: 's2.2',
+                            title: 'Sprint 2.2 – عملية الطلب',
+                            features: [
+                                'إنشاء طلب (مسبق/مباشر)',
+                                'تتبع الحالات (Pending -> Completed)',
+                                'إدارة التأخير (تمديد 5 دقائق)',
+                                'تقليل المقاعد تلقائياً'
+                            ],
+                            interactiveType: 'order_flow',
+                            detail: 'القلب النابض للنظام. تدعم دورة حياة الطلب الكاملة مع مرونة محدودة للتأخير.'
+                        },
+                        {
+                            id: 's2.3',
+                            title: 'Sprint 2.3 – الدفع الإلكتروني',
+                            features: [
+                                'بوابة دفع إلكترونية',
+                                'توليد QR Code للطلبات',
+                                'التحقق عند الاستلام (مسح QR)',
+                                'تأكيد الاستلام من المدير'
+                            ],
+                            interactiveType: 'chart_payment',
+                            detail: 'تحويل النظام من نقدي بحت إلى رقمي لتقليل الطوابير والتعاملات الورقية.'
+                        }
+                    ]
+                },
+                {
+                    id: 'q3',
+                    title: 'الربع الثالث: التجربة',
+                    subtitle: 'User Experience & Rating',
+                    goal: 'تحسين تجربة المستخدم والتحكم في السلوك.',
+                    color: 'amber',
+                    sprints: [
+                        {
+                            id: 's3.1',
+                            title: 'Sprint 3.1 – نظام العقوبات',
+                            features: [
+                                'تتبع الطلبات غير المستلمة',
+                                'نظام التحذيرات (Yellow Flag)',
+                                'حظر الطالب بعد 3 تحذيرات',
+                                'إدارة الحظر المؤقت (شهر واحد)'
+                            ],
+                            interactiveType: 'penalty_sim',
+                            detail: 'لضمان الجدية في الطلب وتقليل الهدر الغذائي الناتج عن الطلبات الوهمية.'
+                        },
+                        {
+                            id: 's3.2',
+                            title: 'Sprint 3.2 – التقييمات',
+                            features: [
+                                'تقييم الطلب (1-5 نجوم)',
+                                'ربط التقييم بالطالب والطلب',
+                                'تحسين قائمة الأفضل مبيعاً بناءً على التقييم'
+                            ],
+                            interactiveType: 'info',
+                            detail: 'جمع البيانات لتحسين جودة الطعام والخدمة مستقبلاً.'
+                        }
+                    ]
+                },
+                {
+                    id: 'q4',
+                    title: 'الربع الرابع: الجودة',
+                    subtitle: 'Quality & Analytics',
+                    goal: 'تحسين الجودة، الأمان، الأداء، والتحليل.',
+                    color: 'indigo',
+                    sprints: [
+                        {
+                            id: 's4.1',
+                            title: 'Sprint 4.1 – التحليلات',
+                            features: [
+                                'تحليل اتجاهات الطلاب',
+                                'تقارير أوقات الذروة',
+                                'تحديد السلوك الخطر',
+                                'رسوم بيانية للمدير'
+                            ],
+                            interactiveType: 'chart_analytics',
+                            detail: 'تحويل البيانات الخام إلى قرارات إدارية ذكية.'
+                        },
+                        {
+                            id: 's4.2',
+                            title: 'Sprint 4.2 – الأمان',
+                            features: [
+                                'حماية ضد السبام',
+                                'تشفير HTTPS/SSL',
+                                'التحقق من صحة المدخلات'
+                            ],
+                            interactiveType: 'security_list',
+                            detail: 'تحصين النظام قبل الإطلاق الكامل.'
+                        },
+                        {
+                            id: 's4.3',
+                            title: 'Sprint 4.3 – الأداء والاختبار',
+                            features: [
+                                'Caching للوحة التحكم',
+                                'اختبارات التحمل (Load Testing)',
+                                'Unit & UI Tests',
+                                'Regression Testing'
+                            ],
+                            interactiveType: 'info',
+                            detail: 'ضمان استقرار النظام تحت الضغط العالي أثناء فترات الغداء.'
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // --- STATE MANAGEMENT ---
+        let currentState = {
+            activeTab: 'overview',
+            activeSprintId: null,
+            inventory: 10, // For simulation
+            warnings: 0 // For simulation
+        };
+
+        // --- DOM ELEMENTS ---
+        const navContainer = document.getElementById('mainNav');
+        const contentArea = document.getElementById('contentArea');
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderNav();
+            renderContent();
+        }
+
+        // --- RENDERERS ---
+        function renderNav() {
+            navContainer.innerHTML = '';
+            
+            // Overview Tab
+            const overviewBtn = createNavButton('overview', 'نظرة عامة', currentState.activeTab === 'overview');
+            overviewBtn.onclick = () => switchTab('overview');
+            navContainer.appendChild(overviewBtn);
+
+            // Quarter Tabs
+            projectData.quarters.forEach(q => {
+                const btn = createNavButton(q.id, q.title, currentState.activeTab === q.id);
+                btn.onclick = () => switchTab(q.id);
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function createNavButton(id, text, isActive) {
+            const btn = document.createElement('button');
+            btn.className = `nav-item px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-200 whitespace-nowrap border ${isActive ? 'active shadow-md' : 'bg-white text-slate-600 border-transparent hover:bg-slate-100'}`;
+            btn.textContent = text;
+            return btn;
+        }
+
+        function switchTab(tabId) {
+            currentState.activeTab = tabId;
+            // Reset subsection state if needed
+            if (tabId !== 'overview') {
+                const quarter = projectData.quarters.find(q => q.id === tabId);
+                currentState.activeSprintId = quarter.sprints[0].id;
+            }
+            renderNav();
+            renderContent();
+        }
+
+        function renderContent() {
+            contentArea.innerHTML = '';
+
+            if (currentState.activeTab === 'overview') {
+                renderOverview();
+            } else {
+                renderQuarter(currentState.activeTab);
+            }
+        }
+
+        // --- OVERVIEW VIEW ---
+        function renderOverview() {
+            const data = projectData.overview;
+            
+            // Stats Grid
+            const statsHtml = data.stats.map(stat => `
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-sm text-slate-500 mb-1">${stat.label}</p>
+                        <p class="text-2xl font-bold text-slate-800">${stat.value}</p>
+                    </div>
+                    <div class="w-2 h-12 ${stat.color} rounded-full opacity-80"></div>
+                </div>
+            `).join('');
+
+            const html = `
+                <div class="space-y-8">
+                    <!-- Hero Section -->
+                    <div class="text-center max-w-3xl mx-auto py-8">
+                        <h2 class="text-3xl font-bold text-slate-800 mb-4">${data.title}</h2>
+                        <p class="text-lg text-slate-600 leading-relaxed">${data.goal}</p>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        ${statsHtml}
+                    </div>
+
+                    <!-- Main Chart Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
+                        <div class="lg:col-span-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">توزيع التركيز في المشروع</h3>
+                            <div class="chart-container">
+                                <canvas id="overviewChart"></canvas>
+                            </div>
+                            <p class="text-sm text-slate-500 mt-4 text-center">نسبة الجهد المقدرة لكل مجال وظيفي</p>
+                        </div>
+                        
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">هيكل النظام (System Architecture)</h3>
+                            <div class="flex-grow flex flex-col justify-center gap-6 py-4">
+                                <!-- Users Layer -->
+                                <div class="flex justify-center gap-8">
+                                    <div class="p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg text-center w-32 font-bold">Student</div>
+                                    <div class="p-3 bg-purple-50 border border-purple-200 text-purple-800 rounded-lg text-center w-32 font-bold">Admin</div>
+                                </div>
+                                <!-- Auth Layer -->
+                                <div class="flex justify-center relative">
+                                    <div class="absolute inset-0 flex justify-center items-center -z-10"><div class="h-full w-0.5 bg-slate-300"></div></div>
+                                    <div class="p-2 bg-slate-800 text-white rounded shadow-lg text-sm z-10">JWT Auth / Security Layer</div>
+                                </div>
+                                <!-- Core Modules -->
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded text-center">Menu & Orders</div>
+                                    <div class="p-3 bg-amber-50 border border-amber-200 rounded text-center">Inventory</div>
+                                    <div class="p-3 bg-indigo-50 border border-indigo-200 rounded text-center">Payment</div>
+                                    <div class="p-3 bg-rose-50 border border-rose-200 rounded text-center">Analytics</div>
+                                </div>
+                                <!-- Database -->
+                                <div class="flex justify-center mt-2">
+                                    <div class="w-full max-w-xs h-12 bg-slate-200 rounded-full flex items-center justify-center border-2 border-slate-300 shadow-inner font-mono text-slate-600">
+                                        Central Database & Logs
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            contentArea.innerHTML = html;
+            
+            // Init Chart
+            setTimeout(() => {
+                const ctx = document.getElementById('overviewChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.chartData.labels,
+                        datasets: [{
+                            data: data.chartData.data,
+                            backgroundColor: data.chartData.colors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { font: { family: 'Tajawal' } } }
+                        }
+                    }
+                });
+            }, 0);
+        }
+
+        // --- QUARTER VIEW ---
+        function renderQuarter(qId) {
+            const data = projectData.quarters.find(q => q.id === qId);
+            const activeSprint = data.sprints.find(s => s.id === currentState.activeSprintId) || data.sprints[0];
+
+            // Sprint List HTML
+            const sprintListHtml = data.sprints.map(s => `
+                <button onclick="updateSprint('${s.id}')" 
+                    class="w-full text-right p-4 rounded-lg border-r-4 transition-all mb-3 ${s.id === currentState.activeSprintId 
+                        ? `bg-${data.color}-50 border-${data.color}-500 shadow-sm` 
+                        : 'bg-white border-transparent hover:bg-slate-50'
+                    }">
+                    <div class="font-bold text-slate-800 ${s.id === currentState.activeSprintId ? `text-${data.color}-700` : ''}">${s.title}</div>
+                    <div class="text-xs text-slate-500 mt-1 truncate">انقر للتفاصيل</div>
+                </button>
+            `).join('');
+
+            // Feature List HTML
+            const featuresHtml = activeSprint.features.map(f => `
+                <li class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
+                    <span class="mt-1 flex-shrink-0 w-5 h-5 rounded-full bg-${data.color}-100 text-${data.color}-600 flex items-center justify-center text-xs">✓</span>
+                    <span class="text-slate-700 text-sm leading-relaxed">${f}</span>
+                </li>
+            `).join('');
+
+            // Interactive Component HTML
+            let interactiveHtml = '';
+            if (activeSprint.interactiveType === 'inventory_demo') {
+                interactiveHtml = renderInventoryDemo();
+            } else if (activeSprint.interactiveType === 'order_flow') {
+                interactiveHtml = renderOrderFlow();
+            } else if (activeSprint.interactiveType === 'penalty_sim') {
+                interactiveHtml = renderPenaltySim();
+            } else if (activeSprint.interactiveType === 'chart_payment') {
+                interactiveHtml = `<div class="chart-container"><canvas id="paymentChart"></canvas></div><p class="text-center text-xs text-slate-500 mt-2">توزيع وسائل الدفع المتوقع</p>`;
+            } else if (activeSprint.interactiveType === 'chart_analytics') {
+                interactiveHtml = `<div class="chart-container"><canvas id="analyticsChart"></canvas></div><p class="text-center text-xs text-slate-500 mt-2">تحليل أوقات الذروة</p>`;
+            } else if (activeSprint.interactiveType === 'security_list') {
+                interactiveHtml = renderSecurityChecklist();
+            } else {
+                interactiveHtml = `<div class="p-6 bg-slate-50 rounded border border-slate-200 text-center text-slate-500">لا يوجد عرض تفاعلي محدد لهذا القسم.</div>`;
+            }
+
+            const html = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
+                    <!-- Left Sidebar: Sprints -->
+                    <div class="lg:col-span-4">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-full">
+                            <h3 class="text-xl font-bold text-slate-800 mb-2">${data.title}</h3>
+                            <p class="text-sm text-slate-500 mb-6">${data.subtitle}</p>
+                            <div class="flex flex-col">
+                                ${sprintListHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Content: Details -->
+                    <div class="lg:col-span-8">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm h-full flex flex-col">
+                            
+                            <!-- Header -->
+                            <div class="border-b border-slate-100 pb-4 mb-6">
+                                <h2 class="text-2xl font-bold text-slate-800">${activeSprint.title}</h2>
+                                <p class="text-slate-600 mt-2">${activeSprint.detail}</p>
+                            </div>
+
+                            <!-- Content Grid -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow">
+                                <!-- Features -->
+                                <div>
+                                    <h4 class="font-bold text-slate-700 mb-4 flex items-center gap-2">
+                                        <span class="w-1 h-6 bg-${data.color}-500 rounded"></span>
+                                        قائمة المهام والوظائف
+                                    </h4>
+                                    <ul class="space-y-2">
+                                        ${featuresHtml}
+                                    </ul>
+                                </div>
+
+                                <!-- Interactive Demo -->
+                                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col">
+                                    <h4 class="font-bold text-slate-700 mb-4 text-center">محاكاة النظام / تصور بياني</h4>
+                                    <div class="flex-grow flex items-center justify-center w-full" id="interactiveContainer">
+                                        <div class="w-full">${interactiveHtml}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            contentArea.innerHTML = html;
+
+            // Post-Render Logic for Charts/Interactivity
+            if (activeSprint.interactiveType === 'chart_payment') initPaymentChart();
+            if (activeSprint.interactiveType === 'chart_analytics') initAnalyticsChart();
+        }
+
+        function updateSprint(sprintId) {
+            currentState.activeSprintId = sprintId;
+            renderQuarter(currentState.activeTab);
+        }
+
+        // --- INTERACTIVE COMPONENTS LOGIC ---
+
+        // 1. Inventory Logic Demo
+        function renderInventoryDemo() {
+            const stockColor = currentState.inventory > 5 ? 'bg-emerald-500' : (currentState.inventory > 0 ? 'bg-amber-500' : 'bg-red-500');
+            const statusText = currentState.inventory > 0 ? 'In Stock' : 'Out of Stock';
+            
+            return `
+                <div class="w-full space-y-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-bold">منتج: وجبة دجاج</span>
+                        <span class="text-xs bg-slate-200 px-2 py-1 rounded">المخزون الحالي: ${currentState.inventory}</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+                        <div class="${stockColor} h-4 transition-all duration-500" style="width: ${currentState.inventory * 10}%"></div>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="${currentState.inventory === 0 ? 'text-red-600 font-bold' : 'text-slate-600'}">الحالة: ${statusText}</span>
+                        ${currentState.inventory <= 5 && currentState.inventory > 0 ? '<span class="text-amber-600 font-bold animate-pulse">⚠️ تنبيه: الكمية منخفضة</span>' : ''}
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <button onclick="updateInventory(-1)" class="bg-red-100 text-red-700 py-2 rounded hover:bg-red-200 transition text-sm font-bold" ${currentState.inventory === 0 ? 'disabled opacity-50' : ''}>طلب وجبة (-1)</button>
+                        <button onclick="updateInventory(5)" class="bg-emerald-100 text-emerald-700 py-2 rounded hover:bg-emerald-200 transition text-sm font-bold">إعادة تعبئة (+5)</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateInventory(change) {
+            currentState.inventory = Math.min(10, Math.max(0, currentState.inventory + change));
+            renderQuarter(currentState.activeTab);
+        }
+
+        // 2. Order Flow Visualization
+        function renderOrderFlow() {
+            return `
+                <div class="flex flex-col gap-2 w-full">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+                        <span>البداية</span>
+                        <span>النهاية</span>
+                    </div>
+                    <div class="flex flex-col gap-3 relative">
+                        <div class="flex items-center gap-3 p-2 bg-white border border-slate-200 rounded shadow-sm z-10">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">1</div>
+                            <div class="text-sm">Pending <span class="text-xs text-slate-400 block">انتظار القبول</span></div>
+                        </div>
+                        <div class="h-4 border-l-2 border-dashed border-slate-300 mr-4"></div>
+                        <div class="flex items-center gap-3 p-2 bg-white border border-slate-200 rounded shadow-sm z-10">
+                            <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold">2</div>
+                            <div class="text-sm">Accepted <span class="text-xs text-slate-400 block">قيد التحضير</span></div>
+                        </div>
+                         <div class="h-4 border-l-2 border-dashed border-slate-300 mr-4"></div>
+                        <div class="flex items-center gap-3 p-2 bg-white border border-slate-200 rounded shadow-sm z-10">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">3</div>
+                            <div class="text-sm">Ready <span class="text-xs text-slate-400 block">جاهز للاستلام</span></div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-xs bg-blue-50 p-2 rounded text-blue-700">
+                        ملاحظة: التأخير مسموح فقط في المرحلتين 1 و 2 بحد أقصى مرتين.
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. Penalty Simulation
+        function renderPenaltySim() {
+            return `
+                <div class="w-full text-center">
+                    <div class="mb-4">
+                        <span class="text-4xl block mb-2">${currentState.warnings >= 3 ? '⛔' : '⚠️'}</span>
+                        <h5 class="font-bold text-lg ${currentState.warnings >= 3 ? 'text-red-600' : 'text-slate-800'}">
+                            ${currentState.warnings >= 3 ? 'حساب محظور' : 'نشط'}
+                        </h5>
+                        <p class="text-sm text-slate-500">عدد التحذيرات: ${currentState.warnings} / 3</p>
+                    </div>
+                    
+                    <div class="flex justify-center gap-2 mb-4">
+                        ${[1, 2, 3].map(i => `
+                            <div class="w-4 h-4 rounded-full ${i <= currentState.warnings ? 'bg-amber-500' : 'bg-slate-200'}"></div>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="addWarning()" class="bg-amber-100 text-amber-700 py-2 rounded text-sm hover:bg-amber-200 font-bold" ${currentState.warnings >= 3 ? 'disabled' : ''}>تسجيل عدم استلام</button>
+                        <button onclick="resetWarnings()" class="bg-slate-100 text-slate-700 py-2 rounded text-sm hover:bg-slate-200">إعادة تعيين</button>
+                    </div>
+                    ${currentState.warnings >= 3 ? '<p class="text-xs text-red-500 mt-2 font-bold">تم حظر الطالب لمدة شهر!</p>' : ''}
+                </div>
+            `;
+        }
+
+        function addWarning() {
+            if (currentState.warnings < 3) {
+                currentState.warnings++;
+                renderQuarter(currentState.activeTab);
+            }
+        }
+
+        function resetWarnings() {
+            currentState.warnings = 0;
+            renderQuarter(currentState.activeTab);
+        }
+
+        // 4. Security Checklist
+        function renderSecurityChecklist() {
+            return `
+                <div class="space-y-2 w-full">
+                    <div class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded">
+                        <div class="text-emerald-500">🔒</div>
+                        <div class="text-sm">HTTPS / SSL Encryption</div>
+                    </div>
+                    <div class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded">
+                        <div class="text-blue-500">🛡️</div>
+                        <div class="text-sm">Input Validation (XSS Prevention)</div>
+                    </div>
+                    <div class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded">
+                        <div class="text-purple-500">🔑</div>
+                        <div class="text-sm">Role-Based Access Control</div>
+                    </div>
+                    <div class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded">
+                        <div class="text-amber-500">👁️</div>
+                        <div class="text-sm">Audit Logs</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Charts Initialization
+        function initPaymentChart() {
+            const ctx = document.getElementById('paymentChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['نقدًا (Cash)', 'إلكتروني (Online)'],
+                    datasets: [{
+                        data: [40, 60], // Target Goal
+                        backgroundColor: ['#94a3b8', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Tajawal' } } } }
+                }
+            });
+        }
+
+        function initAnalyticsChart() {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['10AM', '11AM', '12PM', '1PM', '2PM'],
+                    datasets: [{
+                        label: 'عدد الطلبات المتوقع',
+                        data: [20, 45, 120, 90, 30],
+                        backgroundColor: '#6366f1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Run
+        window.onload = init;
+
+    </script>
+</body>
+</html>
